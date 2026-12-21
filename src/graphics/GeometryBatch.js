@@ -7,7 +7,7 @@ const _c = new THREE.Color();
 function normalizeGeometry(source, matrix, colorHex = 0xffffff) {
   let g = source.index ? source.toNonIndexed() : source.clone();
   for (const name of Object.keys(g.attributes)) {
-    if (!['position', 'normal', 'uv'].includes(name)) g.deleteAttribute(name);
+    if (!['position', 'normal', 'uv', 'color'].includes(name)) g.deleteAttribute(name);
   }
   if (!g.attributes.normal) g.computeVertexNormals();
   if (!g.attributes.uv) {
@@ -16,15 +16,19 @@ function normalizeGeometry(source, matrix, colorHex = 0xffffff) {
   }
   g.morphAttributes = {};
   g.applyMatrix4(matrix);
-  const count = g.attributes.position.count;
-  const colors = new Float32Array(count * 3);
-  _c.set(colorHex);
-  for (let i = 0; i < count; i++) {
-    colors[i * 3] = _c.r;
-    colors[i * 3 + 1] = _c.g;
-    colors[i * 3 + 2] = _c.b;
+  // Если у геометрии УЖЕ есть покомпонентные цвета (модель уже проходила оптимизацию) — сохраняем их!
+  // Иначе заливаем цветом исходного материала.
+  if (!g.attributes.color || g.attributes.color.itemSize !== 3) {
+    const count = g.attributes.position.count;
+    const colors = new Float32Array(count * 3);
+    _c.set(colorHex);
+    for (let i = 0; i < count; i++) {
+      colors[i * 3] = _c.r;
+      colors[i * 3 + 1] = _c.g;
+      colors[i * 3 + 2] = _c.b;
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   }
-  g.setAttribute('color', new THREE.BufferAttribute(colors, 3));
   g.clearGroups();
   return g;
 }
@@ -41,8 +45,12 @@ export function optimizeTree(root, materialFactory, options = {}) {
     const subs = [];
     const items = [];
     const walk = (obj) => {
-      if (obj !== root && obj !== node && (obj.userData.keepSeparate || obj.userData.dynamic || obj.userData.mergeGroup || obj.isLight)) {
+      if (obj !== root && obj !== node && (obj.userData.keepSeparate || obj.userData.dynamic || obj.userData.mergeGroup || (!obj.visible && !obj.isMesh) || obj.isLight)) {
         subs.push(obj);
+        return;
+      }
+      if (obj.isInstancedMesh) {
+        obj.userData.dynamic = true;
         return;
       }
       if (obj.isMesh) {
@@ -97,6 +105,7 @@ export function optimizeTree(root, materialFactory, options = {}) {
       const g = normalizeGeometry(mesh.geometry, matrix, hex);
       buckets.get(key).geometries.push(g);
       mesh.parent.remove(mesh);
+      if (mesh.geometry?.userData?.ownedByMesh) mesh.geometry.dispose();
     }
 
     for (const bucket of buckets.values()) {

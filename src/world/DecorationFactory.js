@@ -13,22 +13,24 @@ export class DecorationFactory {
     g.name = 'Window';
     // Углублённый наличник и оконный откос
     this.M.addRBox(g, width + 0.26, height + 0.26, 0.11, 0xd5c6af, [0, height / 2, 0.02], [0, 0, 0], 0.04);
-    const skyCanvas = document.createElement('canvas');
-    skyCanvas.width = 256; skyCanvas.height = 256;
-    const ctx = skyCanvas.getContext('2d');
-    const gr = ctx.createLinearGradient(0, 0, 0, 256);
-    gr.addColorStop(0, '#62bff5'); gr.addColorStop(0.68, '#c7efff'); gr.addColorStop(1, '#e8f7dd');
-    ctx.fillStyle = gr; ctx.fillRect(0, 0, 256, 256);
-    ctx.fillStyle = 'rgba(255,255,255,.88)';
-    for (const [x, y, s] of [[60, 62, 1], [188, 92, 1.2], [115, 40, 0.7]]) {
-      ctx.beginPath(); ctx.arc(x, y, 19 * s, 0, Math.PI * 2); ctx.arc(x + 20 * s, y - 8 * s, 24 * s, 0, Math.PI * 2); ctx.arc(x + 42 * s, y + 3 * s, 18 * s, 0, Math.PI * 2); ctx.fill();
+    if (!this._windowSkyMat) {
+      const skyCanvas = document.createElement('canvas');
+      skyCanvas.width = 128; skyCanvas.height = 128;
+      const ctx = skyCanvas.getContext('2d');
+      const gr = ctx.createLinearGradient(0, 0, 0, 128);
+      gr.addColorStop(0, '#62bff5'); gr.addColorStop(0.68, '#c7efff'); gr.addColorStop(1, '#e8f7dd');
+      ctx.fillStyle = gr; ctx.fillRect(0, 0, 128, 128);
+      ctx.fillStyle = 'rgba(255,255,255,.88)';
+      for (const [x, y, s] of [[30, 30, 0.5], [94, 46, 0.6], [58, 20, 0.35]]) {
+        ctx.beginPath(); ctx.arc(x, y, 19 * s, 0, Math.PI * 2); ctx.arc(x + 20 * s, y - 8 * s, 24 * s, 0, Math.PI * 2); ctx.arc(x + 42 * s, y + 3 * s, 18 * s, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.fillStyle = '#78bc75';
+      ctx.beginPath(); ctx.moveTo(0, 110); ctx.quadraticCurveTo(32, 80, 65, 105); ctx.quadraticCurveTo(102, 82, 128, 102); ctx.lineTo(128, 128); ctx.lineTo(0, 128); ctx.fill();
+      const skyTex = this.textures.toTexture(skyCanvas, 1, 1, false);
+      this._windowSkyMat = new THREE.MeshBasicMaterial({ map: skyTex });
     }
-    ctx.fillStyle = '#78bc75';
-    ctx.beginPath(); ctx.moveTo(0, 220); ctx.quadraticCurveTo(65, 160, 130, 210); ctx.quadraticCurveTo(205, 165, 256, 205); ctx.lineTo(256, 256); ctx.lineTo(0, 256); ctx.fill();
-    const skyTex = this.textures.toTexture(skyCanvas, 1, 1, false);
-    const skyMat = new THREE.MeshBasicMaterial({ map: skyTex });
+    const skyMat = this._windowSkyMat;
     const outside = this.M.mesh(this.M.plane(width - 0.04, height - 0.04), skyMat, [0, height / 2, 0.075]);
-    outside.userData.keepSeparate = true;
     outside.castShadow = false;
     g.add(outside);
 

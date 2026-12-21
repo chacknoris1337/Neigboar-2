@@ -284,11 +284,12 @@ export class FurnitureFactory {
     const blanket = new THREE.Group();
     blanket.name = 'Blanket';
     blanket.userData.dynamic = true;
-    blanket.position.set(0, 1.04, 0.2);
-    this.M.addRBox(blanket, w - 0.04, 0.3, 1.84, 0x35b7bd, [0, 0, 0], [0, 0, 0], 0.12, 'fabric');
-    this.M.addRBox(blanket, w - 0.02, 0.14, 0.26, 0xfff1d6, [0, 0.11, -0.82], [0.1, 0, 0], 0.05, 'fabric');
+    blanket.position.set(0, 0.77, 0.2);
+    blanket.userData.baseY = 0.77;
+    this.M.addRBox(blanket, w - 0.04, 0.24, 1.84, 0x35b7bd, [0, 0, 0], [0, 0, 0], 0.1, 'fabric');
+    this.M.addRBox(blanket, w - 0.02, 0.13, 0.26, 0xfff1d6, [0, 0.07, -0.82], [0.1, 0, 0], 0.05, 'fabric');
     for (let i = 0; i < 5; i++) {
-      this.M.addRBox(blanket, 1.62, 0.014, 0.03, 0x268f9b, [0, 0.155, -0.62 + i * 0.3], [0, 0, 0], 0.006, 'fabric');
+      this.M.addRBox(blanket, 1.62, 0.014, 0.03, 0x268f9b, [0, 0.125, -0.62 + i * 0.3], [0, 0, 0], 0.006, 'fabric');
     }
     g.add(blanket);
     g.add(this.M.contactShadow(w + 0.3, len + 0.25, 0.85));
@@ -442,6 +443,7 @@ export class FurnitureFactory {
     this.M.addRBox(g, 0.02, 0.13, 0.22, 0xff9636, [0.165, 0.18, 0.03], [0, 0, 0], 0.008, 'plastic');
     // Вращающийся спиральный бур (кончик на z ≈ 0.84 от рукоятки)
     const bitGroup = new THREE.Group();
+    bitGroup.userData.dynamic = true;
     bitGroup.position.set(0, 0.17, 0.44);
     bitGroup.add(this.M.mesh(this.M.cyl(0.028, 0.028, 0.32, 12), this.materials.color(0xc9d4e2, 'metal'), [0, 0, 0.16], [1, 1, 1], [Math.PI / 2, 0, 0]));
     const spiral = [];
